@@ -1,0 +1,121 @@
+-- Create Course table
+CREATE TABLE Course (
+    CourseID INT AUTO_INCREMENT PRIMARY KEY,
+    CourseName VARCHAR(100) NOT NULL,
+    Description TEXT
+);
+
+-- Create Category table
+CREATE TABLE Category (
+    CategoryID INT AUTO_INCREMENT PRIMARY KEY,
+    CategoryName VARCHAR(100) NOT NULL
+);
+
+-- Create Resource table
+CREATE TABLE Resource (
+    ResourceID INT AUTO_INCREMENT PRIMARY KEY,
+    Title VARCHAR(150) NOT NULL,
+    Description TEXT,
+    ResourceURL VARCHAR(255),
+    CourseID INT NOT NULL,
+    CategoryID INT NOT NULL,
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID),
+    FOREIGN KEY (CategoryID) REFERENCES Category(CategoryID)
+);
+
+-- Insert courses
+INSERT INTO Course (CourseName, Description)
+VALUES
+('Web Development', 'Learn HTML, CSS, PHP and JavaScript.'),
+('Database Management', 'Learn SQL and database management.'),
+('Cyber Security', 'Learn about network and computer security.');
+
+-- Insert categories
+INSERT INTO Category (CategoryName)
+VALUES
+('Tutorial'),
+('Video'),
+('Documentation');
+
+-- Insert resources
+INSERT INTO Resource
+(Title, Description, ResourceURL, CourseID, CategoryID)
+VALUES
+('HTML Basics', 'Introduction to HTML.',
+ 'https://www.w3schools.com/html/', 1, 1),
+
+('CSS Tutorial', 'Learn website styling.',
+ 'https://www.w3schools.com/css/', 1, 2),
+
+('SQL Introduction', 'Learn basic SQL queries.',
+ 'https://www.w3schools.com/sql/', 2, 1),
+
+('Database Documentation', 'MySQL official documentation.',
+ 'https://dev.mysql.com/doc/', 2, 3);
+
+-- Display all courses
+SELECT * FROM Course;
+
+-- Display all categories
+SELECT * FROM Category;
+
+-- Display all resources
+SELECT * FROM Resource;
+
+-- INNER JOIN
+SELECT
+    Resource.Title,
+    Course.CourseName,
+    Category.CategoryName
+FROM Resource
+INNER JOIN Course
+    ON Resource.CourseID = Course.CourseID
+INNER JOIN Category
+    ON Resource.CategoryID = Category.CategoryID;
+
+-- LEFT JOIN
+SELECT
+    Course.CourseName,
+    Resource.Title
+FROM Course
+LEFT JOIN Resource
+    ON Course.CourseID = Resource.CourseID;
+
+-- Create CourseResources view
+CREATE VIEW CourseResources AS
+SELECT
+    Course.CourseName,
+    Resource.Title,
+    Category.CategoryName
+FROM Resource
+INNER JOIN Course
+    ON Resource.CourseID = Course.CourseID
+INNER JOIN Category
+    ON Resource.CategoryID = Category.CategoryID;
+
+-- Display CourseResources view
+SELECT * FROM CourseResources;
+
+-- Count resources for each course
+SELECT
+    Course.CourseName,
+    COUNT(Resource.ResourceID) AS TotalResources
+FROM Course
+LEFT JOIN Resource
+    ON Course.CourseID = Resource.CourseID
+GROUP BY Course.CourseID, Course.CourseName;
+
+-- CTE
+WITH ResourceCounts AS (
+    SELECT
+        CourseID,
+        COUNT(*) AS TotalResources
+    FROM Resource
+    GROUP BY CourseID
+)
+SELECT
+    Course.CourseName,
+    ResourceCounts.TotalResources
+FROM Course
+LEFT JOIN ResourceCounts
+    ON Course.CourseID = ResourceCounts.CourseID;
