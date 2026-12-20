@@ -1,0 +1,6 @@
+# Database configuration
+**/config.php
+
+# Uploaded test images
+week_4/uploads/*
+!week_4/uploads/.gitkeep
