@@ -1,49 +1,93 @@
 <?php
-require 'connect.php';
 
-$id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
+require_once 'connect.php';
 
-if ($id === false || $id < 1) {
-    header('Location: products.php');
+$errors = [];
+
+// Get resource ID
+$id = $_GET['id'] ?? '';
+
+if (!filter_var($id, FILTER_VALIDATE_INT) || $id <= 0) {
+    die("Invalid resource ID.");
+}
+
+// Get resource details
+$stmt = $pdo->prepare(
+    "SELECT * FROM Resource WHERE ResourceID = :id"
+);
+
+$stmt->execute([':id' => $id]);
+
+$resource = $stmt->fetch();
+
+if (!$resource) {
+    die("Resource not found.");
+}
+
+// Delete only when the form is submitted
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $stmt = $pdo->prepare(
+        "DELETE FROM Resource WHERE ResourceID = :id"
+    );
+
+    $stmt->execute([':id' => $id]);
+
+    header("Location: index.php");
     exit;
 }
 
-$error = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    try {
-        $stmt = $pdo->prepare(
-            'DELETE FROM Products WHERE ProductID = ?'
-        );
-
-        $stmt->execute([$id]);
-
-        header('Location: products.php');
-        exit;
-
-    } catch (PDOException $e) {
-        $error = 'This product cannot be deleted. It may be in an order.';
-    }
-}
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <meta charset="utf-8">
-    <title>Delete product</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Delete Resource - LearnHub</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <?php if ($error): ?>
-        <p><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
+    <header>
+        <h1>LearnHub</h1>
+        <nav>
+            <a href="index.php">Home</a>
+        </nav>
+    </header>
 
-    <p>Are you sure you want to delete this product?</p>
+    <main>
 
-    <form method="post">
-        <button type="submit">Yes, delete</button>
-        <a href="products.php">Cancel</a>
-    </form>
+        <section>
+
+            <h2>Delete Learning Resource</h2>
+
+            <p>
+                Are you sure you want to delete this resource?
+            </p>
+
+            <h3>
+                <?php echo htmlspecialchars($resource['Title']); ?>
+            </h3>
+
+            <form method="POST"
+                action="delete.php?id=<?php echo htmlspecialchars($id); ?>">
+
+                <button type="submit">
+                    Yes, Delete Resource
+                </button>
+
+                <a href="index.php">Cancel</a>
+
+            </form>
+
+        </section>
+
+    </main>
 
 </body>
 </html>

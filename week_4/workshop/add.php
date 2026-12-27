@@ -1,87 +1,297 @@
 <?php
-require 'connect.php';
 
-$name = '';
-$price = '';
-$error = '';
+require_once 'connect.php';
 
+$errors = [];
+
+$title = '';
+$description = '';
+$resourceURL = '';
+$courseID = '';
+$categoryID = '';
+
+
+// Get courses from database
+$courseQuery = $pdo->query(
+    "SELECT CourseID, CourseName FROM Course"
+);
+$courses = $courseQuery->fetchAll();
+
+
+// Get categories from database
+$categoryQuery = $pdo->query(
+    "SELECT CategoryID, CategoryName FROM Category"
+);
+$categories = $categoryQuery->fetchAll();
+
+
+// Check if form was submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $price = trim($_POST['price'] ?? '');
-    $image = null;
 
-    if ($name === '' || mb_strlen($name) > 100) {
-        $error = 'Enter a name of up to 100 characters.';
-    } elseif (!is_numeric($price) || $price < 0) {
-        $error = 'Enter a price of 0 or more.';
-    } elseif (!empty($_FILES['image']['name'])) {
-        $file = $_FILES['image'];
+    $title = trim($_POST['title'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $resourceURL = trim($_POST['resourceURL'] ?? '');
+    $courseID = $_POST['courseID'] ?? '';
+    $categoryID = $_POST['categoryID'] ?? '';
 
-        $ext = strtolower(
-            pathinfo($file['name'], PATHINFO_EXTENSION)
-        );
+    // Validate title
+    if ($title === '') {
+        $errors[] = "Please enter a resource title.";
+    } elseif (strlen($title) > 150) {
+        $errors[] = "Title must not exceed 150 characters.";
+    }
 
-        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+    // Validate description
+    if ($description === '') {
+        $errors[] = "Please enter a description.";
+    }
 
-        if ($file['error'] !== UPLOAD_ERR_OK
-            || !in_array($ext, $allowed)
-            || $file['size'] > 2 * 1024 * 1024) {
+    // Validate URL
+    if (
+        $resourceURL === '' ||
+        strlen($resourceURL) > 255 ||
+        !filter_var($resourceURL, FILTER_VALIDATE_URL)
+    ) {
+        $errors[] = "Please enter a valid URL.";
+    }
 
-            $error = 'Upload a JPG, PNG or WEBP image under 2 MB.';
+    // Validate course
+    $validCourseIDs = array_map(
+        'strval',
+        array_column($courses, 'CourseID')
+    );
+
+    if (!in_array((string)$courseID, $validCourseIDs, true)) {
+        $errors[] = "Please select a valid course.";
+    }
+
+    // Validate category
+    $validCategoryIDs = array_map(
+        'strval',
+        array_column($categories, 'CategoryID')
+    );
+
+    if (!in_array((string)$categoryID, $validCategoryIDs, true)) {
+        $errors[] = "Please select a valid category.";
+    }
+
+
+    // IMAGE UPLOAD
+    $imageName = null;
+
+    if (isset($_FILES['file']) && $_FILES['file']['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = "There was a problem uploading the image.";
+
+        } elseif ($_FILES['file']['size'] > 2 * 1024 * 1024) {
+            $errors[] = "Image must not exceed 2 MB.";
 
         } else {
-            $image = bin2hex(random_bytes(8)) . '.' . $ext;
 
-            $target = __DIR__ . '/uploads/' . $image;
+            // Check actual image type
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($_FILES['file']['tmp_name']);
 
-            if (!move_uploaded_file($file['tmp_name'], $target)) {
-                $error = 'The image could not be saved.';
+            $allowedTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp'
+            ];
+
+            if (!array_key_exists($mimeType, $allowedTypes)) {
+                $errors[] = "Only JPG, PNG and WEBP images are allowed.";
             }
         }
     }
 
-    if ($error === '') {
-        $stmt = $pdo->prepare(
-            'INSERT INTO Products (ProductName, Price, ProductImage)
-             VALUES (?, ?, ?)'
-        );
 
-        $stmt->execute([$name, $price, $image]);
+    // INSERT RESOURCE
+    if (empty($errors)) {
 
-        header('Location: products.php');
-        exit;
+        // Upload image if one was selected
+        if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
+
+            $extension = $allowedTypes[$mimeType];
+
+            $imageName = bin2hex(random_bytes(16)) . '.' . $extension;
+
+            $uploadPath = __DIR__ . '/uploads/' . $imageName;
+
+            if (!move_uploaded_file($_FILES['file']['tmp_name'], $uploadPath)) {
+                $errors[] = "Failed to save the uploaded image.";
+            }
+        }
+
+        // Save resource if upload was successful
+        if (empty($errors)) {
+
+            $sql = "INSERT INTO Resource
+                    (Title, Description, ResourceURL, CourseID, CategoryID, ResourceImage)
+                    VALUES
+                    (:title, :description, :resourceURL, :courseID, :categoryID, :image)";
+
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->execute([
+                ':title' => $title,
+                ':description' => $description,
+                ':resourceURL' => $resourceURL,
+                ':courseID' => $courseID,
+                ':categoryID' => $categoryID,
+                ':image' => $imageName
+            ]);
+
+            header("Location: index.php");
+            exit;
+        }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <meta charset="utf-8">
-    <title>Add product</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Resource - LearnHub</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <h1>Add product</h1>
 
-    <?php if ($error): ?>
-        <p><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
+    <header>
+        <h1>LearnHub</h1>
 
-    <form method="post" enctype="multipart/form-data">
+        <nav>
+            <a href="index.php">Home</a>
+        </nav>
+    </header>
 
-        <p>Name: <input type="text" name="name"
-            value="<?= htmlspecialchars($name) ?>"></p>
+    <main>
 
-        <p>Price: <input type="text" name="price"
-            value="<?= htmlspecialchars($price) ?>"></p>
+        <section>
 
-        <p>Image: <input type="file" name="image"
-            accept=".jpg,.jpeg,.png,.webp"></p>
+            <h2>Add Learning Resource</h2>
 
-        <button type="submit">Add</button>
+            <?php if (!empty($errors)): ?>
 
-    </form>
+                <div>
+                    <?php foreach ($errors as $error): ?>
+                        <p><?php echo htmlspecialchars($error); ?></p>
+                    <?php endforeach; ?>
+                </div>
 
-    <p><a href="products.php">Back to products</a></p>
+            <?php endif; ?>
+
+            <form method="POST" action="add.php" enctype="multipart/form-data">
+
+                <label for="title">Resource Title:</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    maxlength="150"
+                    value="<?php echo htmlspecialchars($title); ?>"
+                    required
+                >
+
+                <br><br>
+
+                <label for="description">Description:</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    required
+                ><?php echo htmlspecialchars($description); ?></textarea>
+
+                <br><br>
+
+                <label for="resourceURL">Resource URL:</label>
+
+                <input
+                    type="url"
+                    id="resourceURL"
+                    name="resourceURL"
+                    maxlength="255"
+                    value="<?php echo htmlspecialchars($resourceURL); ?>"
+                    required
+                >
+
+                <br><br>
+
+                <label for="courseID">Select Course:</label>
+
+                <select id="courseID" name="courseID" required>
+
+                    <option value="">Choose a course</option>
+
+                    <?php foreach ($courses as $course): ?>
+
+                        <option
+                            value="<?php echo htmlspecialchars($course['CourseID']); ?>"
+                            <?php echo ($courseID == $course['CourseID']) ? 'selected' : ''; ?>
+                        >
+                            <?php echo htmlspecialchars($course['CourseName']); ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+                <br><br>
+
+                <label for="categoryID">Select Category:</label>
+
+                <select id="categoryID" name="categoryID" required>
+
+                    <option value="">Choose a category</option>
+
+                    <?php foreach ($categories as $category): ?>
+
+                        <option
+                            value="<?php echo htmlspecialchars($category['CategoryID']); ?>"
+                            <?php echo ($categoryID == $category['CategoryID']) ? 'selected' : ''; ?>
+                        >
+                            <?php echo htmlspecialchars($category['CategoryName']); ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+                <br><br>
+
+                <label for="file">Upload Resource Image:</label>
+
+                <input
+                    type="file"
+                    id="file"
+                    name="file"
+                    accept=".jpg,.jpeg,.png,.webp"
+                >
+
+                <p>Maximum size: 2 MB. JPG, PNG and WEBP only.</p>
+
+                <br>
+
+                <button type="submit">Add Resource</button>
+
+            </form>
+
+            <p>
+                <a href="index.php">Back to Home</a>
+            </p>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
