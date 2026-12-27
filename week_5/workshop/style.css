@@ -1,0 +1,397 @@
+/* GENERAL STYLING */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #eee;
+    color: #333;
+    line-height: 1.6;
+}
+
+a {
+    color: #444;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+
+/* HEADER */
+
+header {
+    background-color: #444;
+    color: white;
+    padding: 20px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header nav a {
+    color: white;
+}
+
+header nav a:hover {
+    color: #ddd;
+}
+
+
+/* MAIN CONTENT */
+
+#page-layout {
+    width: 90%;
+    max-width: 1200px;
+    margin: 25px auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.content {
+    min-width: 0;
+}
+
+section {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+}
+
+section h2 {
+    margin-top: 0;
+}
+
+section img {
+    max-width: 100%;
+    height: auto;
+}
+
+
+/* COURSE CARDS */
+
+.course-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.course-card {
+    background-color: #f7f7f7;
+    border: 1px solid #ccc;
+    padding: 15px;
+}
+
+.course-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.course-card h3 {
+    margin-top: 10px;
+}
+
+.course-card a {
+    margin-right: 10px;
+    text-decoration: underline;
+}
+
+
+/* SIDEBAR */
+
+aside {
+    background-color: white;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+
+aside h2 {
+    margin-top: 0;
+}
+
+aside li {
+    margin-bottom: 8px;
+}
+
+
+/* BUTTONS */
+
+.button,
+button {
+    background-color: #444;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.button:hover,
+button:hover {
+    background-color: #222;
+    text-decoration: none;
+}
+
+
+/* FOOTER */
+
+footer {
+    background-color: #444;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+footer a {
+    color: white;
+}
+
+
+/* ADD AND EDIT RESOURCE PAGES */
+
+.form-page main {
+    width: 90%;
+    max-width: 750px;
+    margin: 30px auto;
+}
+
+.form-page section {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.form-page section h2 {
+    margin-bottom: 20px;
+}
+
+.form-page form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-page form br {
+    display: none;
+}
+
+.form-page label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.form-page input,
+.form-page textarea,
+.form-page select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+.form-page textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form-page input:focus,
+.form-page textarea:focus,
+.form-page select:focus {
+    outline: 2px solid #777;
+}
+
+.form-page input[type="file"] {
+    background-color: #eee;
+}
+
+.form-page form p {
+    margin: 5px 0;
+    color: #666;
+    font-size: 13px;
+}
+
+.form-page button {
+    background-color: #444;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+.form-page button:hover {
+    background-color: #222;
+}
+
+.form-page section > p {
+    margin-top: 20px;
+}
+
+.form-page section > p a {
+    color: #444;
+    text-decoration: underline;
+}
+
+.form-page img {
+    max-width: 200px;
+    height: auto;
+    object-fit: contain;
+}
+
+.form-page form button {
+    width: fit-content;
+}
+
+.form-page form a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #444;
+}
+
+
+/* LOGIN AND REGISTER PAGES */
+
+.auth-page {
+    min-height: 100vh;
+    background-color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-page h1 {
+    background-color: #444;
+    color: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    margin: 0;
+    text-align: center;
+    font-size: 25px;
+    border-radius: 6px 6px 0 0;
+}
+
+.auth-page form {
+    background-color: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    border: 1px solid #ccc;
+}
+
+.auth-page input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-size: 15px;
+}
+
+.auth-page input:focus {
+    outline: 2px solid #777;
+}
+
+.auth-page button {
+    background-color: #444;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.auth-page button:hover {
+    background-color: #222;
+}
+
+.auth-page > p {
+    background-color: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 15px 25px;
+    margin: 0;
+    border: 1px solid #ccc;
+    border-top: none;
+}
+
+.auth-page a {
+    color: #444;
+    text-decoration: underline;
+}
+
+.auth-page > p:has(+ form) {
+    color: #b00020;
+    font-weight: bold;
+}
+
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    #page-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .course-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header nav {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #page-layout {
+        width: 95%;
+    }
+
+    .course-container {
+        grid-template-columns: 1fr;
+    }
+
+    .form-page main {
+        width: 95%;
+    }
+
+    .form-page section {
+        padding: 15px;
+    }
+
+    .auth-page h1,
+    .auth-page form,
+    .auth-page > p {
+        max-width: 100%;
+    }
+
+}
